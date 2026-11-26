@@ -1,0 +1,499 @@
+% =====================================================================
+%  RAPPORT À COMPLÉTER
+%  Examen individuel (Partie B) : projet de science des données
+%  appliqué à la finance. S7 FIN et CI, cours BD & DS, ENCG-2026.
+%
+%  Mode d'emploi
+%  1. Remplacez chaque \acompleter{...} (texte rouge) et chaque
+%     \acel{...} (cellule rouge) par votre contenu. Rien ne doit rester
+%     en rouge dans la version remise. Après chaque compilation, le
+%     journal indique le nombre d'éléments qui restent à compléter.
+%  2. Compilez avec pdfLaTeX (sur Overleaf : compilateur pdfLaTeX).
+%     Compilez deux fois pour mettre à jour les renvois et les citations.
+%  3. Les figures sont cherchées dans ../figures/ puis dans figures/.
+%     Tant qu'une figure manque, un cadre la remplace : le document
+%     compile toujours. Sur Overleaf, créez un dossier figures/ et
+%     téléversez-y vos images.
+%  4. Citations : chaque source de la liste « Références et citations »
+%     a une clé (par exemple lie1). Citez-la dans le texte avec \cite{lie1}.
+%  5. Longueur : celle fixée par l'énoncé. Les lignes qui commencent
+%     par % sont des aides : vous pouvez les supprimer.
+%  6. Caractères spéciaux : écrivez \_ pour un tiret bas (par exemple
+%     \texttt{n\_estimators}), \% pour un pourcentage, \& pour &.
+%  7. Page de garde : les logos de l'Université Hassan 1er
+%     (logo_universite_hassan1.png) et de l'ENCG Settat
+%     (logo_encg_settat.png) sont fournis : laissez-les à côté de
+%     rapport.tex (ou dans figures/).
+%  8. Votre photo (format identité) : placez-la à côté de rapport.tex,
+%     nommée photo_etudiant.jpg ou photo_etudiant.png. Elle remplace
+%     automatiquement la photo modèle (photo_modele.png), qui s'affiche
+%     en attendant avec la mention « Remplacez par votre photo ».
+%  9. Lien GitHub : remplacez l'adresse dans la commande \lienDepot
+%     ci-dessous (une seule fois). Il s'affiche sur la page de garde et
+%     en annexe, en rouge tant qu'il n'est pas modifié.
+% 10. Remettez rapport.tex, rapport.pdf, les deux logos et votre photo
+%     dans le dossier rapport/ de votre dépôt CodeApogee-Nom-Groupe.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\frenchsetup{StandardLists=true}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[labelsep=colon]{caption}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+% ========== Mise en page et commandes du gabarit (ne pas modifier) ==========
+\addto\captionsfrench{%
+  \renewcommand{\tablename}{Tableau}%
+  \renewcommand{\refname}{Références et citations}}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\emergencystretch}{2em}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {1.2ex \@plus 0.4ex \@minus 0.2ex}{-1em}{\normalfont\normalsize\bfseries}}
+\makeatother
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcounter{nbacompleter}
+\DeclareRobustCommand{\acompleter}[1]{%
+  \stepcounter{nbacompleter}\textcolor{red}{\textit{[À compléter : #1]}}}
+\DeclareRobustCommand{\acel}[1]{%
+  \stepcounter{nbacompleter}\textcolor{red}{\textit{#1}}}
+% \insererfigure{fichier}{légende}{étiquette}
+\newcommand{\insererfigure}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \IfFileExists{../figures/#1}{\includegraphics[width=0.62\linewidth]{../figures/#1}}{%
+      \IfFileExists{figures/#1}{\includegraphics[width=0.62\linewidth]{figures/#1}}{%
+        \fbox{\parbox[c][2.4cm][c]{0.6\linewidth}{\centering\small
+          Figure à insérer : \texttt{figures/\detokenize{#1}}}}}}
+    \caption{#2}
+    \label{#3}
+  \end{figure}}
+% ---------- VOTRE LIEN GITHUB : remplacez l'adresse ci-dessous ----------
+\newcommand{\lienDepot}{https://github.com/israaait/23008729-aitbousalem-CI/tree/main/rapport}
+% -------------------------------------------------------------------------
+\newcommand{\lienParDefaut}{https://github.com/identifiant/CodeApogee-Nom-Groupe}
+\newcommand{\afficherlien}{%
+  \ifx\lienDepot\lienParDefaut
+    \stepcounter{nbacompleter}\textcolor{red}{\expandafter\url\expandafter{\lienDepot}}%
+  \else
+    \expandafter\url\expandafter{\lienDepot}%
+  \fi}
+% Photo de l'étudiant(e) : photo_etudiant.jpg ou photo_etudiant.png.
+% Tant qu'elle manque, la photo modèle (photo_modele.png) s'affiche avec la
+% mention « Remplacez par votre photo », et compte comme élément à compléter.
+\newcommand{\photo}[1]{\includegraphics[width=3.5cm,height=4.5cm,keepaspectratio]{#1}}
+\newcommand{\insererphoto}{%
+  \IfFileExists{photo_etudiant.jpg}{\photo{photo_etudiant.jpg}}{%
+    \IfFileExists{photo_etudiant.png}{\photo{photo_etudiant.png}}{%
+    \IfFileExists{photo_modele.png}{\stepcounter{nbacompleter}\photo{photo_modele.png}\\[3pt]%
+      {\scriptsize\textcolor{red}{\textit{Remplacez par votre photo}}}}{%
+      \fbox{\parbox[c][4.5cm][c]{3.5cm}{\centering\small\textcolor{red}{\textit{Photo de\\ l'étudiant(e)}}\\[4pt]
+        \scriptsize\texttt{photo\_etudiant.jpg}}}}}}}
+% Logos de la page de garde : déposez les deux fichiers à côté de rapport.tex
+% (ou dans figures/). Modifiez les noms ci-dessous si vos fichiers s'appellent autrement.
+\newcommand{\fichierlogouniv}{logo_universite_hassan1.png}
+\newcommand{\fichierlogo}{logo_encg_settat.png}
+% \chercherimage{fichier}{options}{largeur du cadre}{hauteur du cadre}{texte du cadre}
+\newcommand{\chercherimage}[5]{%
+  \IfFileExists{#1}{\includegraphics[#2]{#1}}{%
+    \IfFileExists{figures/#1}{\includegraphics[#2]{figures/#1}}{%
+      \IfFileExists{../figures/#1}{\includegraphics[#2]{../figures/#1}}{%
+        \fbox{\parbox[c][#4][c]{#3}{\centering\small #5\\[2pt]
+          \tiny\texttt{\detokenize\expandafter{#1}}}}}}}}
+\newcommand{\insererlogouniv}{\chercherimage{\fichierlogouniv}{height=1.9cm}{5.2cm}{1.9cm}{Logo de l'Université Hassan 1\ier}}
+\newcommand{\insererlogo}{\chercherimage{\fichierlogo}{height=2.5cm}{2.5cm}{2.5cm}{Logo de l'ENCG Settat}}
+\AtEndDocument{\ifnum\value{nbacompleter}>0
+  \typeout{ATTENTION : il reste \arabic{nbacompleter} élément(s) à compléter.}\fi}
+% ===========================================================================
+
+\begin{document}
+
+% =====================================================================
+%  PAGE DE GARDE (non comptée dans la longueur du rapport)
+% =====================================================================
+\begin{titlepage}
+  \centering
+  % Logos : Université Hassan 1er à gauche, ENCG Settat à droite
+  \noindent
+  \begin{minipage}[c]{0.5\linewidth}\raggedright\insererlogouniv\end{minipage}%
+  \begin{minipage}[c]{0.5\linewidth}\raggedleft\insererlogo\end{minipage}\par
+  \vspace{0.9cm}
+  {\large Université Hassan 1\ier{} de Settat}\par
+  \vspace{0.2cm}
+  {\Large\bfseries École Nationale de Commerce et de Gestion de Settat}\par
+  \vspace{0.1cm}
+  {\large ENCG Settat}\par
+  \vspace{1.6cm}
+  \rule{\linewidth}{0.8pt}\par
+  \vspace{0.5cm}
+  {\large Cours BD \& DS : examen individuel (Partie B)}\par
+  \vspace{0.3cm}
+  {\Large Rapport de projet de science des données appliquée à la finance}\par
+  \vspace{0.7cm}
+  {\LARGE\bfseries Segmentation des partenaires commerciaux du Maroc par K-means}\par
+  \vspace{0.5cm}
+  \rule{\linewidth}{0.8pt}\par
+  \vfill
+  \begin{minipage}[c]{0.66\linewidth}
+  \large
+  \begin{tabular}{@{}ll@{}}
+    Réalisé par          & AIT BOUSALEM ISRAA \\[3pt]
+    Code Apogée          & 23008729 \\[3pt]
+    Groupe et filière    & Groupe à renseigner, S7 Commerce International \\[3pt]
+    Algorithme principal & K-means (numéro à confirmer dans l’annexe A) \\[3pt]
+    Enseignant        & {A. Larhlimi} \\[3pt]
+  \end{tabular}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.3\linewidth}
+    \centering\insererphoto
+  \end{minipage}\par
+  \vspace{0.8cm}
+  {\large\textbf{Dépôt GitHub :} \afficherlien}\par
+  \vfill
+  {\large Année universitaire 2026-2027}\par
+  \vspace{0.2cm}
+  Remis le \today
+\end{titlepage}
+
+% =====================================================================
+\section{Introduction}
+\label{sec:introduction}
+% 8 à 12 lignes. Elle reprend la cellule d'en-tête du notebook.
+% =====================================================================
+\paragraph{Contexte.} Les exportations contribuent à l'insertion du Maroc dans les échanges internationaux et à la génération de recettes en devises. La connaissance des marchés de destination aide les entreprises exportatrices, les organismes d'accompagnement et les décideurs à distinguer les partenaires majeurs des marchés secondaires et à réfléchir à la diversification géographique.
+
+\paragraph{Problématique.} Comment la segmentation des partenaires commerciaux du Maroc permet-elle d'identifier des profils d'exportation similaires sur la période 2014--2025 ?
+
+\paragraph{Objectif mesurable.} L'objectif est de regrouper les 207 partenaires distincts à partir de leurs profils annuels d'exportation et de sélectionner le nombre de groupes parmi $K=2,3,4,5,6$ qui maximise le coefficient moyen de silhouette. Le meilleur résultat observé est 0,5748 pour $K=2$. Il s'agit d'un problème non supervisé : aucune métrique de prévision ni aucun jeu de test supervisé ne sont utilisés.
+
+\paragraph{Nature du problème.} Il s'agit d'un partitionnement non supervisé : aucune classe cible n'est connue à l'avance et l'algorithme regroupe les partenaires selon la proximité de leurs profils numériques.
+
+\paragraph{Organisation du rapport.} La section~\ref{sec:etat} présente l'état de l'art et la section~\ref{sec:travaux} les travaux liés. Les sections~\ref{sec:donnees} à~\ref{sec:protocole} décrivent les données, leur exploration, leur préparation, l'algorithme retenu et le protocole expérimental. La section~\ref{sec:resultats} présente les résultats, discutés en section~\ref{sec:discussion}, avant la conclusion (section~\ref{sec:conclusion}).
+
+% =====================================================================
+\section{État de l'art}
+\label{sec:etat}
+% 6 à 10 lignes et le tableau. L'état de l'art présente les GRANDES
+% FAMILLES de méthodes utilisées pour ce type de problème (approches
+% statistiques ou économétriques classiques, apprentissage automatique,
+% référence naïve habituelle du domaine), avec leurs atouts et limites.
+% Chaque affirmation est appuyée par une citation \cite{...}.
+% =====================================================================
+La segmentation commerciale peut s'appuyer sur des indicateurs descriptifs, des méthodes statistiques de classification et des algorithmes d'apprentissage non supervisé. Une référence simple consiste à classer les pays selon leur valeur moyenne d'exportation ; cette méthode est transparente, mais ne tient pas compte simultanément de la médiane, de la dispersion et de la régularité des échanges. Les méthodes de clustering regroupent les observations en minimisant les distances intra-groupes. Leur résultat dépend toutefois de l'échelle des variables et du choix du nombre de groupes. Le coefficient de silhouette évalue la cohésion et la séparation des groupes, sans prouver à lui seul leur pertinence économique \cite{etat1,sklearn}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Panorama des approches pour ce type de problème}
+  \label{tab:etat}
+  \small
+  \begin{tabular}{@{}P{3cm} P{4.3cm} P{3.5cm} P{3.5cm} l@{}}
+    \toprule
+    Approche & Principe & Atouts & Limites & Réf. \\
+    \midrule
+    Classement descriptif & Trier les partenaires selon la moyenne annuelle & Simple et lisible & Ignore plusieurs dimensions du profil & \cite{etat1} \\
+    Clustering hiérarchique & Regrouper selon les distances entre profils & Visualise les rapprochements & Sensible à la distance et à la liaison & \cite{lie1} \\
+    K-means & Affecter chaque partenaire au centroïde le plus proche & Rapide et reproductible & Sensible à l'échelle et aux valeurs extrêmes & \cite{sklearn} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Travaux liés}
+\label{sec:travaux}
+% Deux ou trois ÉTUDES PRÉCISES qui traitent un problème proche du vôtre
+% (même question, mêmes données ou même méthode). Pour chacune : données,
+% méthode, résultat principal, et ce qui distingue votre travail.
+% =====================================================================
+\begin{table}[htbp]
+  \centering
+  \caption{Travaux liés}
+  \label{tab:travaux}
+  \small
+  \begin{tabular}{@{}P{2.4cm} P{2.8cm} P{2.8cm} P{3.4cm} P{3.8cm}@{}}
+    \toprule
+    Travail & Données & Méthode & Résultat principal & Différence avec ce travail \\
+    \midrule
+    Kim, Liao et Imai (2020) \cite{lie1} & Échanges bilatéraux par produit, UN Comtrade & Clustering dynamique & Typologie des profils commerciaux & Ici, agrégation par partenaire et K-means \\
+    Baliamoune-Lutz (2026) \cite{lie2} & Commerce extérieur marocain & Analyse économique & Enjeux de compétitivité et diversification & Ici, segmentation exploratoire de 207 partenaires \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Positionnement.} Le projet reprend l'idée d'une lecture des relations commerciales par groupes, mais applique K-means à des statistiques temporelles agrégées des exportations marocaines par partenaire. Il propose une typologie exploratoire des marchés, sans prétendre mesurer leur potentiel futur.
+
+% =====================================================================
+\section{Jeu de données}
+\label{sec:donnees}
+% =====================================================================
+\begin{itemize}
+  \item \textbf{Nom et source :} Statistiques annuelles du commerce de marchandises UN Comtrade, Nations Unies \cite{donnees}, \url{https://adresse-exacte-du-jeu}
+  \item \textbf{Date d'extraction :} non renseignée dans le notebook
+  \item \textbf{Licence ou conditions d'utilisation :} non précisée dans le fichier fourni ; vérifier les conditions de réutilisation sur la plateforme source
+  \item \textbf{Taille :} 2\,485 lignes brutes et 47 variables ; 2\,145 lignes après filtrage observations et 2\,485 lignes brutes et 47 variables ; 2\,145 lignes après filtrage variables, de 2014 à 2025, fréquence annuelle
+  \item \textbf{Unité d'observation :} une année et un partenaire commercial pour le flux et l'agrégat retenus
+  \item \textbf{Variable cible :} aucune : le problème est non supervisé ; les profils sont construits à partir des valeurs d'exportation
+  \item \textbf{Adéquation :} il fournit les valeurs annuelles des exportations du Maroc vers ses partenaires et permet de construire un profil temporel par partenaire
+  \item \textbf{Limites :} montants nominaux non corrigés de l'inflation ; agrégat TOTAL ne distinguant pas les produits ; données 2025 potentiellement provisoires ; une absence de ligne ne signifie pas nécessairement absence réelle d'échanges
+\end{itemize}
+
+% Cinq à huit variables suffisent. Ajoutez ou retirez des lignes.
+% Les variables que vous créez figurent aussi ici, avec leur formule.
+\begin{table}[htbp]
+  \centering
+  \caption{Dictionnaire des principales variables}
+  \label{tab:dictionnaire}
+  \small
+  \begin{tabular}{@{}l P{5.6cm} l l l c@{}}
+    \toprule
+    Variable & Description & Type & Unité & Rôle & Manquants (\%) \\
+    \midrule
+    \texttt{refYear} & Année de référence & Entier & année & date & non calculé \\
+    \texttt{reporterISO} & Pays déclarant & Texte & code & filtre & non calculé \\
+    \texttt{flowCode} & Sens du flux & Texte & code & filtre & non calculé \\
+    \texttt{partnerISO} & Code du partenaire & Texte & code & identifiant & non calculé \\
+    \texttt{primaryValue} & Valeur commerciale principale & Numérique & USD & indicateur & selon extraction \\
+    Profil partenaire & Moyenne, médiane, dispersion et fréquence annuelle & Numérique & USD / années & explicative & après traitement \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Exploration}
+\label{sec:exploration}
+% =====================================================================
+\paragraph{Statistiques descriptives.} Le fichier brut contient 2\,485 observations et 47 variables. Après filtrage et nettoyage, 2\,145 lignes annuelles sont conservées, couvrant 207 partenaires distincts sur 2014--2025. Les profils sont très hétérogènes : quelques partenaires concentrent des valeurs d'exportation très élevées, tandis que de nombreux partenaires présentent des montants faibles ou irréguliers.
+
+\paragraph{Qualité des données.} Les lignes ont été filtrées selon le pays déclarant (Maroc), le flux exportation et l'agrégat TOTAL. Les valeurs extrêmes n'ont pas été supprimées automatiquement : elles peuvent refléter le poids réel de marchés majeurs. Le remplacement des absences par zéro, lorsqu'il est appliqué dans la construction du profil, doit être interprété avec prudence.
+
+\insererfigure{fig1_description.png}{Évolution annuelle des exportations marocaines par partenaire}{fig:1}
+
+\noindent\textbf{Lecture de la figure~\ref{fig:1}.} La figure présente la distribution des valeurs d'exportation. La forte asymétrie indique que quelques destinations pèsent beaucoup plus que la majorité des partenaires, ce qui justifie une transformation adaptée avant le clustering.
+
+\insererfigure{fig2_description.png}{Distribution des profils d’exportation des partenaires}{fig:2}
+
+\noindent\textbf{Lecture de la figure~\ref{fig:2}.} La figure présente la distribution des valeurs d'exportation. La forte asymétrie indique que quelques destinations pèsent beaucoup plus que la majorité des partenaires, ce qui justifie une transformation adaptée avant le clustering.
+
+% =====================================================================
+\section{Préparation}
+\label{sec:preparation}
+% =====================================================================
+\begin{itemize}
+  \item \textbf{Nettoyage :} Filtrage du Maroc comme pays déclarant, du flux exportation et du code agrégé TOTAL ; sélection de la période 2014--2025 ; préparation d'un tableau par partenaire et année. Les lignes incomplètes ont été traitées selon les opérations du notebook.
+  \item \textbf{Variables créées :} agrégation des valeurs annuelles par partenaire et calcul de statistiques de profil (moyenne, médiane, dispersion et fréquence des années avec export), conformément aux variables créées dans le notebook
+  \item \textbf{Encodage et mise à l'échelle :} Les montants sont transformés logarithmiquement puis les caractéristiques numériques sont standardisées avant K-means. Les identifiants textuels ne sont pas utilisés dans le calcul des distances.
+\end{itemize}
+
+\paragraph{Prévention des fuites.}
+% Cochez en remplaçant $\square$ par $\boxtimes$. Rayez ce qui ne s'applique pas à votre sujet.
+\begin{itemize}
+  \item[$\square$] Transformations ajustées sur l'apprentissage seulement, dans un \texttt{Pipeline}.
+  \item[$\square$] Découpage chronologique, sans mélange (données datées).
+  \item[$\square$] Variables construites avec le passé seulement ; écart de $h$ observations si la cible porte sur un horizon $h$.
+  \item[$\square$] Aucune variable ne contient la cible, même indirectement.
+  \item[$\square$] Jeu de test utilisé une seule fois, à la fin.
+\end{itemize}
+Il ne s'agit pas d'une prévision temporelle : les profils sont agrégés pour chaque partenaire sur la même fenêtre 2014--2025. Aucune cible future n'est construite ; les dates servent à calculer les indicateurs temporels par partenaire.
+
+% =====================================================================
+\section{Algorithme}
+\label{sec:algorithme}
+% 6 à 10 lignes pour le principe.
+% =====================================================================
+\paragraph{Choix.} L'algorithme retenu est K-means (numéro à confirmer dans l'annexe A de l'énoncé). Il convient à la segmentation de profils numériques et minimise la dispersion intra-cluster. Le clustering hiérarchique aurait été une alternative, mais K-means est plus simple à reproduire et à comparer pour plusieurs valeurs de $K$.
+
+\paragraph{Principe.} K-means initialise $K$ centroïdes, affecte chaque partenaire au centroïde le plus proche, recalcule les centroïdes comme moyennes des points affectés, puis répète ces étapes jusqu'à convergence. L'implémentation utilisée est celle de scikit-learn \cite{sklearn}.
+
+\paragraph{Formule essentielle.}
+% Remplacez la formule rouge par celle de votre algorithme, par exemple
+% \hat{y} = \beta_0 + \sum_{j=1}^{p} \beta_j x_j   (régression linéaire)
+\begin{equation}
+  \min_{C_1,\ldots,C_K} \sum_{k=1}^{K}\sum_{x_i\in C_k}\|x_i-\mu_k\|^2
+  \label{eq:principale}
+\end{equation}
+où $x_i$ désigne le profil standardisé du partenaire $i$, $\mu_k$ le centroïde du groupe $k$, et $C_k$ l'ensemble des partenaires affectés à ce groupe..
+
+\paragraph{Paramètres appris.} les coordonnées des centroïdes et l'affectation de chaque partenaire au centroïde le plus proche
+
+\begin{table}[htbp]
+  \centering
+  \caption{Hyperparamètres étudiés}
+  \label{tab:hyper}
+  \small
+  \begin{tabular}{@{}l P{6.4cm} l l@{}}
+    \toprule
+    Hyperparamètre & Rôle et effet attendu & Valeurs testées & Valeur retenue \\
+    \midrule
+    $n\_clusters$ & Nombre de groupes ; pilote la granularité & 2, 3, 4, 5, 6 & 2 \\
+    $n\_init$ & Nombre d'initialisations ; améliore la robustesse locale & 20 & 20 \\
+    $max\_iter$ & Nombre maximal d'itérations & 300 & 300 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Protocole expérimental}
+\label{sec:protocole}
+% =====================================================================
+\begin{table}[htbp]
+  \centering
+  \caption{Découpage des données}
+  \label{tab:decoupage}
+  \small
+  \begin{tabular}{@{}l l r@{}}
+    \toprule
+    Étape & Période ou configuration & Observations \\
+    \midrule
+    Construction des profils & 2014--2025 & 207 partenaires \\
+    Recherche de $K$ & $K=2,3,4,5,6$ & 207 profils par configuration \\
+    Segmentation retenue & $K=2$ & 207 partenaires \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Référence naïve :} un classement descriptif par moyenne annuelle d'exportation ; il sert de repère simple et interprétable, mais n'est pas un modèle concurrent évalué sur une métrique prédictive
+  \item \textbf{Validation :} pas de validation croisée : comparaison exploratoire de cinq configurations, $K=2,3,4,5,6$, sur les mêmes profils
+  \item \textbf{Métrique principale :} coefficient moyen de silhouette, sans unité, qui mesure la cohésion interne et la séparation entre groupes ; adapté à une segmentation non supervisée
+  \item \textbf{Métriques secondaires :} inertie intra-cluster et effectif de chaque groupe
+  \item \textbf{Graine aléatoire :} 42.
+\end{itemize}
+
+% =====================================================================
+\section{Résultats}
+\label{sec:resultats}
+% Les FAITS : chiffres, figure, erreurs. Leur interprétation va dans
+% la section Discussion des résultats.
+% =====================================================================
+% En non supervisé ou en renforcement, adaptez les colonnes (silhouette,
+% variance expliquée, rendement, ratio de Sharpe, perte maximale...),
+% selon la section 3.3 de l'énoncé.
+\begin{table}[htbp]
+  \centering
+  \caption{Comparaison de la référence naïve et du modèle}
+  \label{tab:resultats}
+  \small
+  \begin{tabular}{@{}l r r r@{}}
+    \toprule
+    Configuration & Partenaires & Inertie & Silhouette \\
+    \midrule
+    $K=2$ & 207 & 306,494 & 0,574751 \\
+    $K=3$ & 207 & 177,547 & 0,512174 \\
+    $K=4$ & 207 & 127,029 & 0,459773 \\
+    $K=5$ & 207 & 104,064 & 0,453370 \\
+    $K=6$ & 207 & 85,916 & 0,418010 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\insererfigure{fig6_clusters.png}{Répartition des partenaires entre les groupes K-means}{fig:3}
+
+\paragraph{Lecture des résultats.} La meilleure silhouette est obtenue pour $K=2$ avec 0,5748. L'inertie correspondante est de 306,494. La figure de projection permet de visualiser les deux groupes, tandis que les affectations ont été calculées dans l'espace standardisé complet.
+
+\paragraph{Analyse des erreurs.} La notion d'erreur de prédiction ne s'applique pas à cette tâche non supervisée. Les points de vigilance concernent les partenaires proches de la frontière entre les groupes, l'influence des valeurs extrêmes et le traitement des années sans valeur observée.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Prédictions sur des observations non utilisées pour l'apprentissage}
+  \label{tab:illustration}
+  \small
+  \begin{tabular}{@{}l r r P{7cm}@{}}
+    \toprule
+    Cluster & Partenaires & Moyenne annuelle moyenne (USD) & Commentaire \\
+    \midrule
+    1 & 145 & 270\,874\,732 & Profil moyen élevé et présence moyenne sur les 12 années \\
+    0 & 62 & 721\,863 & Profil moyen faible et présence moyenne sur 7 années \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Discussion des résultats}
+\label{sec:discussion}
+% 8 à 12 lignes : ce que les résultats veulent dire, et leurs limites.
+% =====================================================================
+\paragraph{Réponse à l'objectif.} L'objectif fixé dans l'introduction est atteint selon le critère de sélection retenu, car $K=2$ obtient la silhouette la plus élevée parmi les cinq valeurs testées, soit 0,5748.
+
+\paragraph{Interprétation.} La segmentation distingue des partenaires à montants moyens plus élevés et plus réguliers de partenaires à faibles montants et présence moins fréquente. Les variables de niveau d'exportation et de régularité contribuent à la distance entre profils ; cela décrit une association statistique et non une relation causale.
+
+\paragraph{Surapprentissage et généralisation.} La notion de surapprentissage supervisé ne s'applique pas directement. Le modèle est ajusté sur les 207 profils disponibles ; aucune validation indépendante ni étude multi-graines n'a été réalisée dans le notebook.
+
+\paragraph{Comparaison avec les travaux liés.} les résultats illustrent l'intérêt d'une typologie statistique des relations commerciales, en complément des travaux sur la composition des échanges et la compétitivité des exportations marocaines ; la comparaison reste qualitative car les données et méthodes diffèrent
+
+\paragraph{Limites et biais.} L'agrégat TOTAL masque la structure sectorielle ; les montants nominaux ne sont pas corrigés de l'inflation ; traiter les absences comme des zéros peut réduire certains profils ; les résultats dépendent des variables, de la transformation logarithmique et de la standardisation ; 2025 peut être provisoire.
+
+\paragraph{Pistes d'amélioration.} réaliser une segmentation par chapitres du Système harmonisé ; tester la stabilité avec plusieurs graines et plusieurs règles de traitement des valeurs absentes, puis comparer K-means au clustering hiérarchique
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% 4 à 6 lignes : réponse directe à la problématique, apport, perspective.
+% =====================================================================
+Cette étude a segmenté 207 partenaires commerciaux du Maroc à partir de leurs profils annuels d'exportation sur 2014--2025. Le critère de silhouette conduit à retenir deux groupes, avec un score de 0,5748 : 145 partenaires dans le groupe 1 et 62 dans le groupe 0. Cette typologie aide à organiser l'analyse des marchés, sans mesurer leur potentiel futur. Une extension sectorielle et une étude de stabilité permettraient d'affiner les conclusions.
+
+% =====================================================================
+%  RÉFÉRENCES ET CITATIONS
+%  Format : Auteur(s), « titre », revue ou éditeur, volume, pages, année.
+%  Pour une page web : organisme, titre, URL, date de consultation.
+%  Chaque référence doit être citée au moins une fois dans le texte.
+% =====================================================================
+\begin{thebibliography}{9}
+  \bibitem{donnees} Nations Unies, Division de statistique, \textit{UN Comtrade Database -- Trade Statistics}, \url{https://comtradeplus.un.org/}, consulté le 26 novembre 2026.
+  \bibitem{etat1} P. J. Rousseeuw, « Silhouettes: A graphical aid to the interpretation and validation of cluster analysis », \textit{Journal of Computational and Applied Mathematics}, vol. 20, p. 53--65, 1987.
+  \bibitem{lie1} I. S. Kim, S. Liao et K. Imai, « Measuring Trade Profile with Granular Product-Level Data », \textit{American Journal of Political Science}, vol. 64, no 1, p. 102--117, 2020.
+  \bibitem{lie2} M. Baliamoune-Lutz, « International trade and the competitiveness of the Moroccan export sector », dans \textit{The Oxford Handbook of the Moroccan Economy}, Oxford University Press, 2026.
+  \bibitem{sklearn} F.~Pedregosa \textit{et al.}, « Scikit-learn: Machine Learning in Python », \textit{Journal of Machine Learning Research}, vol.~12, p.~2825-2830, 2011.
+  \bibitem{support} Support du cours BD \& DS, notebook \texttt{Tp\_ML.ipynb}, ENCG-2026.
+\end{thebibliography}
+
+% =====================================================================
+%  ANNEXES
+% =====================================================================
+\appendix
+
+\section{Reproduction}
+\label{ann:reproduction}
+Version corrigée : étiquette \texttt{remise-finale} du dépôt \afficherlien.
+\begin{enumerate}
+  \item Cloner le dépôt : \texttt{git clone} suivi du lien ci-dessus.
+  \item Installer les dépendances : \texttt{pip install -r requirements.txt}.
+  \item Exécuter \texttt{projet\_CI01.ipynb} avec « Redémarrer et tout exécuter ».
+\end{enumerate}
+
+\section{Tableaux et figures complémentaires}
+\label{ann:complements}
+% Facultatif : résultats détaillés, figures supplémentaires, matrice de
+% confusion complète, courbe de validation. Supprimez cette annexe si
+% elle reste vide.
+Les figures complémentaires (courbe de silhouette, projection PCA et effectifs par cluster) sont conservées dans le dossier \\texttt{figures/}.
+
+\section{Déclaration des outils d'IA}
+\label{ann:ia}
+% Reprend le fichier DECLARATION_IA.md du dépôt.
+\begin{table}[htbp]
+  \centering
+  \caption{Ressources et outils d'IA utilisés}
+  \label{tab:ia}
+  \small
+  \begin{tabular}{@{}P{3cm} P{4.8cm} P{3.3cm} P{4.4cm}@{}}
+    \toprule
+    Outil ou ressource & Usage précis & Parties concernées & Vérification effectuée \\
+    \midrule
+    ChatGPT, 26/11/2026 & Aide à la structuration et à la rédaction du rapport & Sections rédactionnelles & Résultats numériques recoupés avec le notebook ; références à vérifier \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+L'étudiante reste responsable de la vérification finale des données, références et interprétations.
+
+\end{document}
